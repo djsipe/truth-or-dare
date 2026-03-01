@@ -1,0 +1,519 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Truth or Dare</title>
+<style>
+  * {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+  }
+
+  body {
+    background: #000;
+    color: #fff;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .screen {
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    min-height: 100vh;
+    padding: 20px;
+  }
+
+  .screen.active {
+    display: flex;
+  }
+
+  /* ---- Home Screen ---- */
+  .home-title {
+    font-size: 2.5rem;
+    font-weight: 700;
+    margin-bottom: 60px;
+    letter-spacing: 2px;
+  }
+
+  .choice-buttons {
+    display: flex;
+    gap: 30px;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  .choice-btn {
+    background: #FF69B4;
+    color: #fff;
+    border: none;
+    border-radius: 16px;
+    padding: 40px 50px;
+    font-size: 1.8rem;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 0 8px 25px rgba(255, 105, 180, 0.4);
+    transition: transform 0.2s, box-shadow 0.2s;
+    min-width: 180px;
+  }
+
+  .choice-btn:hover {
+    transform: scale(1.05);
+    box-shadow: 0 12px 35px rgba(255, 105, 180, 0.5);
+  }
+
+  .choice-btn:active {
+    transform: scale(0.97);
+  }
+
+  .admin-link {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    color: #333;
+    font-size: 0.8rem;
+    cursor: pointer;
+    text-decoration: none;
+    transition: color 0.2s;
+  }
+
+  .admin-link:hover {
+    color: #666;
+  }
+
+  /* ---- Card Screen ---- */
+  .card-container {
+    perspective: 1000px;
+    width: 320px;
+    height: 420px;
+    cursor: pointer;
+    margin-bottom: 40px;
+  }
+
+  .card {
+    width: 100%;
+    height: 100%;
+    position: relative;
+    transform-style: preserve-3d;
+    transition: transform 0.6s ease;
+  }
+
+  .card.flipped {
+    transform: rotateY(180deg);
+  }
+
+  .card-face {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    backface-visibility: hidden;
+    border-radius: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 30px;
+    text-align: center;
+    box-shadow: 0 10px 40px rgba(255, 105, 180, 0.4);
+  }
+
+  .card-front {
+    background: #FF69B4;
+    color: #fff;
+    font-size: 2rem;
+    font-weight: 700;
+  }
+
+  .card-front .tap-hint {
+    font-size: 0.9rem;
+    font-weight: 400;
+    margin-top: 15px;
+    opacity: 0.8;
+  }
+
+  .card-back {
+    background: #FF69B4;
+    color: #fff;
+    transform: rotateY(180deg);
+    font-size: 1.4rem;
+    font-weight: 500;
+    line-height: 1.5;
+  }
+
+  .next-btn {
+    background: none;
+    border: 2px solid #FF69B4;
+    color: #FF69B4;
+    padding: 15px 50px;
+    font-size: 1.2rem;
+    border-radius: 50px;
+    cursor: pointer;
+    transition: background 0.2s, color 0.2s;
+  }
+
+  .next-btn:hover {
+    background: #FF69B4;
+    color: #fff;
+  }
+
+  /* ---- Admin Screen ---- */
+  .admin-screen {
+    max-width: 600px;
+    width: 100%;
+    align-items: stretch;
+    padding: 40px 20px;
+  }
+
+  .admin-title {
+    font-size: 1.8rem;
+    font-weight: 700;
+    text-align: center;
+    margin-bottom: 30px;
+  }
+
+  .admin-back {
+    background: none;
+    border: 1px solid #555;
+    color: #aaa;
+    padding: 8px 20px;
+    font-size: 0.9rem;
+    border-radius: 20px;
+    cursor: pointer;
+    margin-bottom: 30px;
+    align-self: center;
+  }
+
+  .admin-back:hover {
+    border-color: #888;
+    color: #fff;
+  }
+
+  .admin-section {
+    margin-bottom: 40px;
+  }
+
+  .admin-section h2 {
+    font-size: 1.3rem;
+    margin-bottom: 15px;
+    color: #FF69B4;
+  }
+
+  .add-row {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 15px;
+  }
+
+  .add-row input {
+    flex: 1;
+    background: #111;
+    border: 1px solid #333;
+    color: #fff;
+    padding: 12px 15px;
+    font-size: 1rem;
+    border-radius: 10px;
+    outline: none;
+  }
+
+  .add-row input:focus {
+    border-color: #FF69B4;
+  }
+
+  .add-row button {
+    background: #FF69B4;
+    color: #fff;
+    border: none;
+    padding: 12px 20px;
+    font-size: 1rem;
+    border-radius: 10px;
+    cursor: pointer;
+    font-weight: 600;
+  }
+
+  .item-list {
+    list-style: none;
+  }
+
+  .item-list li {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: #111;
+    padding: 12px 15px;
+    border-radius: 10px;
+    margin-bottom: 8px;
+    font-size: 0.95rem;
+  }
+
+  .item-list li span {
+    flex: 1;
+    margin-right: 10px;
+  }
+
+  .delete-btn {
+    background: none;
+    border: none;
+    color: #666;
+    font-size: 1.2rem;
+    cursor: pointer;
+    padding: 0 5px;
+  }
+
+  .delete-btn:hover {
+    color: #ff4444;
+  }
+
+  /* ---- Password Prompt ---- */
+  .password-screen {
+    gap: 20px;
+  }
+
+  .password-screen input {
+    background: #111;
+    border: 1px solid #333;
+    color: #fff;
+    padding: 15px 20px;
+    font-size: 1.1rem;
+    border-radius: 10px;
+    outline: none;
+    text-align: center;
+    width: 250px;
+  }
+
+  .password-screen input:focus {
+    border-color: #FF69B4;
+  }
+
+  .password-screen button {
+    background: #FF69B4;
+    color: #fff;
+    border: none;
+    padding: 12px 40px;
+    font-size: 1rem;
+    border-radius: 10px;
+    cursor: pointer;
+    font-weight: 600;
+  }
+
+  .error-msg {
+    color: #ff4444;
+    font-size: 0.9rem;
+    min-height: 1.2em;
+  }
+</style>
+</head>
+<body>
+
+<!-- ===== HOME SCREEN ===== -->
+<div id="home-screen" class="screen active">
+  <div class="home-title">TRUTH OR DARE</div>
+  <div class="choice-buttons">
+    <button class="choice-btn" onclick="pickCategory('truth')">Truth</button>
+    <button class="choice-btn" onclick="pickCategory('dare')">Dare</button>
+  </div>
+  <a class="admin-link" onclick="showScreen('password-screen')">Admin</a>
+</div>
+
+<!-- ===== CARD SCREEN ===== -->
+<div id="card-screen" class="screen">
+  <div class="card-container" onclick="flipCard()">
+    <div class="card" id="game-card">
+      <div class="card-face card-front">
+        <div>
+          <div id="card-label">TRUTH</div>
+          <div class="tap-hint">Tap to reveal</div>
+        </div>
+      </div>
+      <div class="card-face card-back">
+        <div id="card-question">Question goes here</div>
+      </div>
+    </div>
+  </div>
+  <button class="next-btn" onclick="goHome()">Next</button>
+</div>
+
+<!-- ===== PASSWORD SCREEN ===== -->
+<div id="password-screen" class="screen password-screen">
+  <div class="home-title">ADMIN</div>
+  <input type="password" id="password-input" placeholder="Enter password" onkeydown="if(event.key==='Enter')checkPassword()">
+  <button onclick="checkPassword()">Enter</button>
+  <div class="error-msg" id="password-error"></div>
+  <button class="admin-back" onclick="showScreen('home-screen')">Back to Game</button>
+</div>
+
+<!-- ===== ADMIN SCREEN ===== -->
+<div id="admin-screen" class="screen admin-screen">
+  <div class="admin-title">ADMIN</div>
+  <button class="admin-back" onclick="showScreen('home-screen')">Back to Game</button>
+
+  <div class="admin-section">
+    <h2>Truths</h2>
+    <div class="add-row">
+      <input type="text" id="truth-input" placeholder="Type a truth question..." onkeydown="if(event.key==='Enter')addItem('truth')">
+      <button onclick="addItem('truth')">Add</button>
+    </div>
+    <ul class="item-list" id="truth-list"></ul>
+  </div>
+
+  <div class="admin-section">
+    <h2>Dares</h2>
+    <div class="add-row">
+      <input type="text" id="dare-input" placeholder="Type a dare..." onkeydown="if(event.key==='Enter')addItem('dare')">
+      <button onclick="addItem('dare')">Add</button>
+    </div>
+    <ul class="item-list" id="dare-list"></ul>
+  </div>
+</div>
+
+<script>
+  // ---- Default questions ----
+  const DEFAULT_TRUTHS = [
+    "What is your most embarrassing moment?",
+    "If you could have any superpower, what would it be?",
+    "What is your favorite thing about the person to your left?",
+    "What is the silliest thing you've ever done?",
+    "If you could be any animal, what would you be?",
+    "What is your biggest fear?",
+    "What is the nicest thing someone has done for you?",
+    "If you could eat only one food forever, what would it be?",
+    "What is your secret talent?",
+    "What is the funniest dream you've ever had?"
+  ];
+
+  const DEFAULT_DARES = [
+    "Do your best robot dance for 15 seconds!",
+    "Sing the chorus of your favorite song!",
+    "Talk in a funny accent for the next 2 rounds!",
+    "Do 10 jumping jacks right now!",
+    "Make a funny face and hold it for 10 seconds!",
+    "Pretend to be a chicken for 15 seconds!",
+    "Say the alphabet backwards as fast as you can!",
+    "Do your best impression of a celebrity!",
+    "Speak in slow motion for the next minute!",
+    "Balance on one foot for 30 seconds!"
+  ];
+
+  // ---- Load or initialize data ----
+  function loadData(key, defaults) {
+    const stored = localStorage.getItem(key);
+    if (stored) return JSON.parse(stored);
+    localStorage.setItem(key, JSON.stringify(defaults));
+    return [...defaults];
+  }
+
+  function saveData(key, data) {
+    localStorage.setItem(key, JSON.stringify(data));
+  }
+
+  let truths = loadData('truths', DEFAULT_TRUTHS);
+  let dares = loadData('dares', DEFAULT_DARES);
+
+  // ---- Screen navigation ----
+  function showScreen(id) {
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+    if (id === 'admin-screen') renderLists();
+    if (id === 'password-screen') {
+      document.getElementById('password-input').value = '';
+      document.getElementById('password-error').textContent = '';
+    }
+  }
+
+  function goHome() {
+    const card = document.getElementById('game-card');
+    card.classList.remove('flipped');
+    showScreen('home-screen');
+  }
+
+  // ---- Game logic ----
+  function pickCategory(type) {
+    const items = type === 'truth' ? truths : dares;
+    if (items.length === 0) {
+      alert('No ' + type + ' questions yet! Add some in the Admin page.');
+      return;
+    }
+    const randomIndex = Math.floor(Math.random() * items.length);
+    const question = items[randomIndex];
+
+    document.getElementById('card-label').textContent = type.toUpperCase();
+    document.getElementById('card-question').textContent = question;
+
+    const card = document.getElementById('game-card');
+    card.classList.remove('flipped');
+    showScreen('card-screen');
+  }
+
+  function flipCard() {
+    document.getElementById('game-card').classList.toggle('flipped');
+  }
+
+  // ---- Password ----
+  const ADMIN_PASSWORD = 'admin';
+
+  function checkPassword() {
+    const input = document.getElementById('password-input');
+    if (input.value === ADMIN_PASSWORD) {
+      showScreen('admin-screen');
+    } else {
+      document.getElementById('password-error').textContent = 'Wrong password!';
+    }
+  }
+
+  // ---- Admin: add / delete / render ----
+  function addItem(type) {
+    const input = document.getElementById(type + '-input');
+    const text = input.value.trim();
+    if (!text) return;
+
+    if (type === 'truth') {
+      truths.push(text);
+      saveData('truths', truths);
+    } else {
+      dares.push(text);
+      saveData('dares', dares);
+    }
+    input.value = '';
+    renderLists();
+  }
+
+  function deleteItem(type, index) {
+    if (type === 'truth') {
+      truths.splice(index, 1);
+      saveData('truths', truths);
+    } else {
+      dares.splice(index, 1);
+      saveData('dares', dares);
+    }
+    renderLists();
+  }
+
+  function renderLists() {
+    renderList('truth', truths);
+    renderList('dare', dares);
+  }
+
+  function renderList(type, items) {
+    const list = document.getElementById(type + '-list');
+    list.innerHTML = '';
+    items.forEach((item, i) => {
+      const li = document.createElement('li');
+      li.innerHTML = '<span>' + escapeHtml(item) + '</span><button class="delete-btn" onclick="deleteItem(\'' + type + '\',' + i + ')">&times;</button>';
+      list.appendChild(li);
+    });
+  }
+
+  function escapeHtml(text) {
+    const div = document.createElement('div');
+    div.textContent = text;
+    return div.innerHTML;
+  }
+</script>
+
+</body>
+</html>
